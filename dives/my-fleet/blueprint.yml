@@ -1,0 +1,27 @@
+schemaVersion: 1
+name: my-fleet
+title: "SeaTrace · My Fleet"
+description: "Shared Dive: RLS (tenant from identity, regions from the token context) and CLS (role masking)."
+
+resources:
+  dives:
+    my-fleet:
+      title: "SeaTrace · My Fleet"
+      source: src/dive.tsx
+      description: "Shared Dive: RLS (tenant from identity, regions from the token context) and CLS (role masking)."
+      status: ready
+      # Shares are owned by Terraform (infra/terraform); their URLs come from motherduck.yml variables.
+      requiredResources:
+        - url: ${var.share_fleet}
+          alias: fleet
+      # Only these tenant service accounts may get an embed session for this Dive.
+      # authoritative: grants made anywhere else are revoked on deploy.
+      grants:
+        users: [seatrace_tenant_nordic, seatrace_tenant_pacific]
+        mode: authoritative
+      targets:
+        preview:
+          title: "SeaTrace · My Fleet ${target.branch} (Preview)"
+          status: draft
+          grants:
+            users: []

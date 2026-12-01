@@ -1,0 +1,29 @@
+schemaVersion: 1
+name: voyage-economics
+title: "SeaTrace · Voyage Economics"
+description: "Shared Dive: contracts only for fleet managers (token context role)."
+
+resources:
+  dives:
+    voyage-economics:
+      title: "SeaTrace · Voyage Economics"
+      source: src/dive.tsx
+      description: "Shared Dive: contracts only for fleet managers (token context role)."
+      status: ready
+      # Shares are owned by Terraform (infra/terraform); their URLs come from motherduck.yml variables.
+      requiredResources:
+        - url: ${var.share_commercial}
+          alias: commercial
+        - url: ${var.share_fleet}
+          alias: fleet
+      # Only these tenant service accounts may get an embed session for this Dive.
+      # authoritative: grants made anywhere else are revoked on deploy.
+      grants:
+        users: [seatrace_tenant_nordic, seatrace_tenant_pacific]
+        mode: authoritative
+      targets:
+        preview:
+          title: "SeaTrace · Voyage Economics ${target.branch} (Preview)"
+          status: draft
+          grants:
+            users: []

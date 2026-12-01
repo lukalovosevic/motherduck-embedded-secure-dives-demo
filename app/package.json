@@ -1,0 +1,17 @@
+{
+  "name": "seatrace-secure-dives-demo",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Customer-facing analytics demo: embedded MotherDuck Dives with table/row/column level security",
+  "type": "module",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "engines": { "node": ">=20" },
+  "dependencies": {
+    "cookie-session": "^2.1.0",
+    "express": "^4.21.2"
+  }
+}

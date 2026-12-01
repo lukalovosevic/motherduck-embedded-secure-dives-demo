@@ -1,0 +1,10 @@
+node_modules/
+.env
+*.log
+.DS_Store
+.venv/
+infra/terraform/.terraform/
+infra/terraform/.terraform.lock.hcl.bak
+infra/terraform/*.tfstate
+infra/terraform/*.tfstate.*
+infra/terraform/image.auto.tfvars

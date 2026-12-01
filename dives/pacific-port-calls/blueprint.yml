@@ -1,0 +1,27 @@
+schemaVersion: 1
+name: pacific-port-calls
+title: "Pacific Reefer · Port Calls"
+description: "Custom Dive for tenant pacific: its share and this Dive are granted only to its service account."
+
+resources:
+  dives:
+    pacific-port-calls:
+      title: "Pacific Reefer · Port Calls"
+      source: src/dive.tsx
+      description: "Custom Dive for tenant pacific: its share and this Dive are granted only to its service account."
+      status: ready
+      # Shares are owned by Terraform (infra/terraform); their URLs come from motherduck.yml variables.
+      requiredResources:
+        - url: ${var.share_pacific}
+          alias: pacific_data
+      # Only these tenant service accounts may get an embed session for this Dive.
+      # authoritative: grants made anywhere else are revoked on deploy.
+      grants:
+        users: [seatrace_tenant_pacific]
+        mode: authoritative
+      targets:
+        preview:
+          title: "Pacific Reefer · Port Calls ${target.branch} (Preview)"
+          status: draft
+          grants:
+            users: []

@@ -1,0 +1,55 @@
+# MotherDuck Blueprints root config: which packages exist and where they deploy.
+# Blueprints owns the 5 Dives (dives/*/blueprint.yml) and their read grants.
+# Terraform (infra/terraform) owns everything they run on: tenant service
+# accounts, the database, shares, secure views and share grants.
+schemaVersion: 1
+requiredCliVersion: ">=0.11.0"
+repository:
+  name: seatrace-secure-dives
+
+include:
+  - dives/**/blueprint.yml
+
+variables:
+  # Share URLs are created by Terraform and differ per organization.
+  # `make share-urls` writes them here from `terraform output`; don't edit by hand.
+  share_public:
+    description: URL of the seatrace_public share (Terraform output)
+    default: md:_share/seatrace_public/00000000-0000-0000-0000-000000000000
+  share_fleet:
+    description: URL of the seatrace_fleet share (Terraform output)
+    default: md:_share/seatrace_fleet/00000000-0000-0000-0000-000000000000
+  share_commercial:
+    description: URL of the seatrace_commercial share (Terraform output)
+    default: md:_share/seatrace_commercial/00000000-0000-0000-0000-000000000000
+  share_nordic:
+    description: URL of the seatrace_nordic share (Terraform output)
+    default: md:_share/seatrace_nordic/00000000-0000-0000-0000-000000000000
+  share_pacific:
+    description: URL of the seatrace_pacific share (Terraform output)
+    default: md:_share/seatrace_pacific/00000000-0000-0000-0000-000000000000
+
+targets:
+  # Pull-request previews: branch-scoped draft copies of changed Dives, visible
+  # only to the deployment identity (no tenant grants), removed when the PR closes.
+  preview:
+    mode: preview
+    default: true
+    environment: motherduck-production
+    deployment:
+      tokenEnvVar: MOTHERDUCK_TOKEN
+      identity: SeaTrace platform account (same identity as Terraform)
+    policies:
+      disableSchedules: true
+      cleanup: true
+      requireBranchSlugInDataResources: true
+
+  # The Dives the SeaTrace app embeds.
+  prod:
+    mode: production
+    environment: motherduck-production
+    deployment:
+      tokenEnvVar: MOTHERDUCK_TOKEN
+      identity: SeaTrace platform account (same identity as Terraform)
+    policies:
+      serviceAccountRecommended: true

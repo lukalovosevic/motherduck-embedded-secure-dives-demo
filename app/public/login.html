@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SeaTrace · Sign in</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=JetBrains+Mono:wght@400;600&family=Space+Mono:wght@700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <main class="login-wrap">
+    <div class="login-card">
+      <section class="brand">
+        <div class="logo">Sea<span>Trace</span></div>
+        <p>Vessel intelligence for shipping companies. Public AIS positions, enriched with your own fleet, voyage and commercial data.</p>
+        <p>This demo shows <b>customer-facing analytics</b> with embedded MotherDuck Dives, where <b>table, row and column-level security</b> is enforced by MotherDuck, not by the dashboard code.</p>
+        <div class="powered">▸ powered by MotherDuck embedded Dives</div>
+        <p style="margin-top:18px"><a href="/about" style="color: var(--sun)">How this demo works →</a></p>
+      </section>
+      <section>
+        <h1 style="font-size:22px">Sign in</h1>
+        <form id="login">
+          <label for="email">Email</label>
+          <input id="email" name="email" type="email" autocomplete="username" required />
+          <label for="password">Password</label>
+          <input id="password" name="password" type="password" autocomplete="current-password" required />
+          <div class="error" id="error" role="alert"></div>
+          <button class="btn primary" type="submit">Sign in</button>
+        </form>
+        <div class="demo-users">
+          <div class="head" style="font-size:11px">Demo users · password <span class="mono">duck</span></div>
+          <div id="users"></div>
+        </div>
+      </section>
+    </div>
+  </main>
+  <script src="/login.js" type="module"></script>
+</body>
+</html>

@@ -1,0 +1,27 @@
+schemaVersion: 1
+name: nordic-emissions
+title: "Nordic Bulk · Emissions & CII"
+description: "Custom Dive for tenant nordic: its share and this Dive are granted only to its service account."
+
+resources:
+  dives:
+    nordic-emissions:
+      title: "Nordic Bulk · Emissions & CII"
+      source: src/dive.tsx
+      description: "Custom Dive for tenant nordic: its share and this Dive are granted only to its service account."
+      status: ready
+      # Shares are owned by Terraform (infra/terraform); their URLs come from motherduck.yml variables.
+      requiredResources:
+        - url: ${var.share_nordic}
+          alias: nordic_data
+      # Only these tenant service accounts may get an embed session for this Dive.
+      # authoritative: grants made anywhere else are revoked on deploy.
+      grants:
+        users: [seatrace_tenant_nordic]
+        mode: authoritative
+      targets:
+        preview:
+          title: "Nordic Bulk · Emissions & CII ${target.branch} (Preview)"
+          status: draft
+          grants:
+            users: []

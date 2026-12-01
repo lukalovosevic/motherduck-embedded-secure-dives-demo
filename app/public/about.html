@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SeaTrace · How it works</title>
+  <meta name="description" content="How the SeaTrace demo secures embedded MotherDuck Dives per tenant, role and user." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=JetBrains+Mono:wght@400;600&family=Space+Mono:wght@700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body class="about">
+  <header class="top">
+    <a class="logo" href="/about">Sea<span>Trace</span></a>
+    <span class="muted mono" style="font-size:12px">How this demo works</span>
+    <div class="who"><a class="btn primary" href="/login">Open the demo →</a></div>
+  </header>
+
+  <main class="doc">
+    <section class="hero">
+      <h1>Embedded analytics, secured per tenant, role and user</h1>
+      <p class="lede">
+        <b>SeaTrace</b> is a made-up logistics SaaS that sells vessel-tracking data to shipping companies.
+        Each customer company is a <b>tenant</b>, and each tenant has <b>users</b> with a role and regions.
+        They open dashboards that are <b>MotherDuck Dives embedded in the SaaS app</b>.
+        Two users can open <b>the same Dive</b> and see different rows, masked columns or no table at all.
+        All of that is enforced <b>inside MotherDuck</b>, not in the dashboard code.
+      </p>
+    </section>
+
+    <section class="card">
+      <h2>The idea</h2>
+      <div class="layers">
+        <div class="layer" style="--accent: var(--sky)">
+          <div class="layer-tag">Layer 1 · identity</div>
+          <h3>Between tenants</h3>
+          <p>Each tenant gets <b>its own MotherDuck service account</b>. That account decides which <b>shares and Dives</b>
+            the tenant can open at all, and gives the tenant <b>its own compute</b> (hypertenancy).
+            Secure views take the tenant from <span class="mono">current_user</span>.</p>
+        </div>
+        <div class="layer" style="--accent: var(--garden)">
+          <div class="layer-tag">Layer 2 · token context</div>
+          <h3>Within a tenant</h3>
+          <p>Each embed session carries the user's <b>role, regions and email</b> in its token context.
+            Secure views read them with <span class="mono">session_context('role')</span> etc. to filter rows and mask columns.
+            The browser cannot change them.</p>
+        </div>
+      </div>
+      <p class="muted" style="margin-top:14px">Why both? The tenant boundary rests on identity and grants, so a mistake in the context or
+        a view can never show one tenant another tenant's data. And each tenant has its own compute, so tenants don't
+        slow each other down and cost is visible per tenant. Users and roles need <b>no extra accounts</b>.</p>
+    </section>
+
+    <section class="card">
+      <h2>Architecture</h2>
+      <a href="/architecture.png" target="_blank" rel="noopener"><img class="diagram" src="/architecture.png"
+        alt="Architecture: browser with embedded Dive iframe, SeaTrace app on AWS App Runner minting embed sessions, MotherDuck with per-tenant service accounts, shares and secure views" /></a>
+      <p class="muted" style="font-size:12px">Click to open full size.</p>
+    </section>
+
+    <section class="card">
+      <h2>What happens when a dashboard opens</h2>
+      <ol class="steps">
+        <li><b>The user signs in</b> to the SeaTrace app (hardcoded demo users).</li>
+        <li><b>The backend picks two things</b> from the signed-in user: their tenant's service account
+          (<span class="mono">seatrace_tenant_nordic</span>) and the token context
+          (<span class="mono">{role: ops_analyst, regions: ["North Sea","Baltic Sea"], user, name}</span>).</li>
+        <li><b>It mints an embed session</b> with <span class="mono">POST /v1/dives/{id}/embed-session</span>,
+          using a backend token kept in AWS Secrets Manager.</li>
+        <li><b>The page loads the Dive in an iframe</b> with the session in the URL fragment, so it never reaches a server log.</li>
+        <li><b>Every Dive query runs as the tenant's account, with the context.</b> Shares decide which tables exist; secure
+          views filter rows and mask columns. The banner at the top of each Dive shows what MotherDuck resolved.</li>
+      </ol>
+    </section>
+
+    <section class="card">
+      <h2>MotherDuck features used</h2>
+      <div class="features">
+        <div class="feature"><h3>Embedded Dives</h3>
+          <p>React dashboards hosted by MotherDuck, embedded in an iframe with a short-lived embed session (max 24h).</p>
+          <a href="https://motherduck.com/docs/key-tasks/dives/embedding-dives/" target="_blank" rel="noopener">Docs →</a></div>
+        <div class="feature"><h3>Session context</h3>
+          <p>Key/value attributes stored on the embed session's token, read in SQL with <span class="mono">session_context(key)</span>.</p>
+          <a href="https://motherduck.com/docs/key-tasks/dives/embedding-dives/#pass-a-session-context" target="_blank" rel="noopener">Docs →</a></div>
+        <div class="feature"><h3>Service accounts &amp; hypertenancy</h3>
+          <p>One account per tenant, each with its own Ducklings and read-scaling pool, sized per tenant.</p>
+          <a href="https://motherduck.com/docs/concepts/security-and-access/resource-management/" target="_blank" rel="noopener">Docs →</a></div>
+        <div class="feature"><h3>Restricted shares</h3>
+          <p><span class="mono">ACCESS RESTRICTED</span>, hidden, auto-updating shares. <span class="mono">INCLUDE_PATTERN</span> picks the tables;
+            share grants pick the tenants. Table-level security.</p></div>
+        <div class="feature"><h3>Secure views</h3>
+          <p>Views defined on a share and enforced server-side. Row filters on <span class="mono">current_user</span> and the context;
+            column masking with <span class="mono">CASE</span>. Row- and column-level security.</p></div>
+        <div class="feature"><h3>Dive grants</h3>
+          <p>Read grants per Dive: a tenant's account can't even get a session for another tenant's custom Dive.</p></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Try it</h2>
+      <p>Password for everyone: <span class="mono">duck</span>. The ⓘ next to each user on the login screen shows their configuration.
+        Open <b>My Fleet</b> as each user and compare the banner, the numbers and the masked columns.</p>
+      <table class="users">
+        <thead><tr><th>User</th><th>Tenant</th><th>Role</th><th>What they see</th></tr></thead>
+        <tbody>
+          <tr><td class="mono">anna@nordicbulk.com</td><td>Nordic Bulk</td><td>Fleet Manager</td><td>10 vessels, everything, contracts</td></tr>
+          <tr><td class="mono">erik@nordicbulk.com</td><td>Nordic Bulk</td><td>Ops Analyst</td><td>7 vessels (North Sea, Baltic), commercials masked, no contracts</td></tr>
+          <tr><td class="mono">kenji@pacificreefer.com</td><td>Pacific Reefer</td><td>Fleet Manager</td><td>10 Pacific vessels, everything, contracts</td></tr>
+          <tr><td class="mono">mei@pacificreefer.com</td><td>Pacific Reefer</td><td>Ops Analyst</td><td>3 vessels (East Asia), commercials masked, no contracts</td></tr>
+        </tbody>
+      </table>
+      <p class="muted" style="margin-top:12px">As an analyst, open the locked <b>Voyage Economics</b> and click <b>Try anyway</b>: the app skips its own check,
+        and MotherDuck still returns no contracts.</p>
+    </section>
+
+    <section class="card">
+      <h2>Compared with other designs</h2>
+      <table class="users">
+        <thead><tr><th></th><th>Account per (tenant, role)</th><th>One account + context</th><th>This demo</th></tr></thead>
+        <tbody>
+          <tr><td>Service accounts</td><td>tenants × roles</td><td>1</td><td><b>tenants</b></td></tr>
+          <tr><td>Tenant boundary</td><td>grants + views</td><td>views only</td><td><b>grants + views on identity</b></td></tr>
+          <tr><td>Roles, regions, per-user</td><td>a new account each</td><td>context</td><td><b>context</b></td></tr>
+          <tr><td>Compute per tenant</td><td>split by role</td><td>one shared pool</td><td><b>own pool</b></td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="card">
+      <h2>Deployed as code</h2>
+      <div class="layers">
+        <div class="layer" style="--accent: #C9B8FF">
+          <div class="layer-tag">Terraform</div>
+          <h3>The platform</h3>
+          <p>MotherDuck provider: tenant service accounts, <b>Duckling sizing per tenant</b>, the database and seed data,
+            shares, <b>secure views</b> and share grants, the backend's token. AWS provider: App Runner, ECR, IAM, Secrets Manager.
+            Adding a tenant is one entry in a Terraform variable.</p>
+        </div>
+        <div class="layer" style="--accent: var(--sun)">
+          <div class="layer-tag">MotherDuck Blueprints</div>
+          <h3>The Dives</h3>
+          <p>One package per Dive (<span class="mono">blueprint.yml</span> + <span class="mono">dive.tsx</span>): which shares it mounts and which
+            tenant accounts may open it. Pull requests get branch-scoped preview Dives. <span class="mono">make deploy</span> runs both tools in order.</p>
+        </div>
+      </div>
+    </section>
+
+    <p class="muted foot">Built on MotherDuck with dummy data. Source and setup:
+      <a href="https://github.com/lukalovosevic/motherduck-embedded-secure-dives-demo" target="_blank" rel="noopener">GitHub repo</a> (MIT licensed).</p>
+  </main>
+</body>
+</html>

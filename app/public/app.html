@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SeaTrace · Dashboards</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=JetBrains+Mono:wght@400;600&family=Space+Mono:wght@700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="shell">
+    <header class="top">
+      <div class="logo">Sea<span>Trace</span></div>
+      <div class="tenant" title="Signed-in tenant (customer company)">
+        <span class="swatch" id="tenant-swatch"></span>
+        <span><span class="muted" style="font-size:11px">TENANT</span><br /><b id="tenant-name">…</b></span>
+      </div>
+      <div class="who">
+        <a class="btn" href="/about" target="_blank" rel="noopener">How it works</a>
+        <div class="id">
+          <b id="user-name">…</b>
+          <span class="muted" id="user-email" style="font-size:12px"></span>
+        </div>
+        <span class="pill" id="user-role">…</span>
+        <button class="btn" id="logout">Log out</button>
+      </div>
+    </header>
+    <div class="main">
+      <nav class="side" aria-label="Dashboards">
+        <h3>Shared dashboards</h3>
+        <div id="nav-shared"></div>
+        <h3 id="custom-head">Custom for your tenant</h3>
+        <div id="nav-custom"></div>
+        <div class="policy">
+          <div class="head" style="font-size:11px;margin-bottom:6px">Effective identity</div>
+          <div>Role: <b id="p-role"></b></div>
+          <div class="muted" id="p-role-desc"></div>
+          <div style="margin-top:6px">Regions: <b id="p-regions"></b></div>
+          <div style="margin-top:6px">Dives run as your tenant's MotherDuck service account:</div>
+          <div class="mono" id="p-sa"></div>
+          <div style="margin-top:6px">with this token context, fixed when the session is minted:</div>
+          <div class="mono" id="p-ctx" style="white-space:pre-wrap"></div>
+        </div>
+      </nav>
+      <section class="stage">
+        <div class="stage-head">
+          <h2 id="dive-title" style="font-size:18px">Select a dashboard</h2>
+          <span class="pill" id="dive-sec" hidden></span>
+          <span class="note" id="dive-note"></span>
+        </div>
+        <div class="frame" id="frame">
+          <div class="placeholder"><div class="box"><p class="muted">Pick a dashboard from the menu on the left.</p></div></div>
+        </div>
+      </section>
+    </div>
+  </div>
+  <script src="/app.js" type="module"></script>
+</body>
+</html>

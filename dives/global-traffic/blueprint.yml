@@ -1,0 +1,27 @@
+schemaVersion: 1
+name: global-traffic
+title: "SeaTrace · Global Vessel Traffic"
+description: "Shared Dive: public AIS data, identical for every tenant."
+
+resources:
+  dives:
+    global-traffic:
+      title: "SeaTrace · Global Vessel Traffic"
+      source: src/dive.tsx
+      description: "Shared Dive: public AIS data, identical for every tenant."
+      status: ready
+      # Shares are owned by Terraform (infra/terraform); their URLs come from motherduck.yml variables.
+      requiredResources:
+        - url: ${var.share_public}
+          alias: ais
+      # Only these tenant service accounts may get an embed session for this Dive.
+      # authoritative: grants made anywhere else are revoked on deploy.
+      grants:
+        users: [seatrace_tenant_nordic, seatrace_tenant_pacific]
+        mode: authoritative
+      targets:
+        preview:
+          title: "SeaTrace · Global Vessel Traffic ${target.branch} (Preview)"
+          status: draft
+          grants:
+            users: []

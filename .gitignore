@@ -7,4 +7,7 @@ infra/terraform/.terraform/
 infra/terraform/.terraform.lock.hcl.bak
 infra/terraform/*.tfstate
 infra/terraform/*.tfstate.*
+# Plan files embed full state snapshots and variables; never commit them.
+infra/terraform/*tfplan*
+infra/terraform/*.plan
 infra/terraform/image.auto.tfvars
